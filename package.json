@@ -1,0 +1,85 @@
+{
+  "name": "swapxd",
+  "displayName": "swapxd",
+  "description": "Switch between Claude Code accounts from VS Code. A UI for the swapxd CLI.",
+  "version": "0.0.1",
+  "publisher": "funxd-official",
+  "repository": { "type": "git", "url": "https://github.com/funxd-official/swapxd" },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "main": "./out/src/extension.js",
+  "icon": "media/logo.png",
+  "activationEvents": ["onStartupFinished"],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [{ "id": "swapxd", "title": "swapxd", "icon": "media/icon.svg" }]
+    },
+    "views": {
+      "swapxd": [{ "type": "webview", "id": "swapxd.accounts", "name": "Accounts" }]
+    },
+    "commands": [
+      { "command": "swapxd.switchAccount", "title": "swapxd: Switch Account…" },
+      { "command": "swapxd.rotate", "title": "swapxd: Rotate to Next Account" },
+      { "command": "swapxd.pickBest", "title": "swapxd: Switch to Account with Most Quota Left" },
+      { "command": "swapxd.refresh", "title": "swapxd: Refresh Usage", "icon": "$(refresh)" },
+      { "command": "swapxd.addAccount", "title": "swapxd: Add Account…", "icon": "$(add)" },
+      { "command": "swapxd.toggleAutoSwitch", "title": "swapxd: Toggle Auto-Switch" }
+    ],
+    "menus": {
+      "view/title": [
+        { "command": "swapxd.addAccount", "when": "view == swapxd.accounts", "group": "navigation@1" },
+        { "command": "swapxd.refresh", "when": "view == swapxd.accounts", "group": "navigation@2" }
+      ]
+    },
+    "configuration": {
+      "title": "swapxd",
+      "properties": {
+        "swapxd.cliPath": {
+          "type": "string",
+          "default": "swapxd",
+          "description": "Path to the swapxd CLI (the copy of claude-swap in cli/)."
+        },
+        "swapxd.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 120,
+          "minimum": 30,
+          "description": "How often to re-read accounts and usage while the window is open."
+        },
+        "swapxd.autoSwitch.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run `swapxd auto` in the background and switch accounts before a limit is hit."
+        },
+        "swapxd.autoSwitch.threshold": {
+          "type": "number",
+          "default": 90,
+          "minimum": 40,
+          "maximum": 99.9,
+          "description": "Switch away when the active account's usage reaches this percentage."
+        },
+        "swapxd.autoSwitch.weeklyThreshold": {
+          "type": ["number", "null"],
+          "default": null,
+          "description": "Separate line for the 7-day window. Leave empty to use the threshold above for both windows."
+        },
+        "swapxd.autoSwitch.strategy": {
+          "type": "string",
+          "default": "best",
+          "enum": ["best", "weekly-first", "consume-first", "priority-consume-first"],
+          "description": "How auto-switch picks the account to land on."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -w -p .",
+    "test": "npm run compile && node --test \"out/test/**/*.test.js\"",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.5.0"
+  }
+}
