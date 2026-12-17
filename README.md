@@ -1,18 +1,23 @@
 # swapxd
 
-Switch between Claude Code accounts from VS Code: a sidebar panel, a status bar item and a quick pick, on top of the [claude-swap](https://github.com/realiti4/claude-swap) CLI (`cswap`).
+Switch between Claude Code accounts from VS Code: a sidebar panel, a status bar item and a quick pick, on top of a bundled copy of the [claude-swap](https://github.com/realiti4/claude-swap) CLI.
 
-Status: skeleton. It compiles and the JSON parsing is tested, but it has not been run inside VS Code against a real `cswap` yet.
+Status: skeleton. It compiles and the JSON parsing is tested, but it has not been run inside VS Code against real accounts yet.
+
+## What is in this repo
+
+- `cli/`: the command-line tool, a copy of claude-swap with a `swapxd` command added. See [cli/UPSTREAM.md](cli/UPSTREAM.md) for where it comes from and what was changed.
+- everything else: the VS Code extension, which runs that tool.
 
 ## Requirements
 
-swapxd does not store or touch Claude credentials. It runs `cswap`, which must be installed:
+The extension does not store or touch Claude credentials itself. It runs the `swapxd` command, so install the CLI from this repo first:
 
 ```bash
-uv tool install claude-swap     # or: pipx install claude-swap
+uv tool install ./cli
 ```
 
-Add your accounts once with `cswap add` / `cswap login`, or with the + button in the panel.
+Add your accounts once with `swapxd add` / `swapxd login`, or with the + button in the panel. The tool's own help and docs still call the command `cswap`; both names run the same program.
 
 ## What it does
 
@@ -48,4 +53,4 @@ media/view.js|css   the sidebar page
 
 ## Relation to claude-swap
 
-No claude-swap code is copied here. swapxd depends on its documented JSON output ([docs/json-output.md](https://github.com/realiti4/claude-swap/blob/main/docs/json-output.md), `schemaVersion` 1) and command names. claude-swap is MIT-licensed, by Onur Cetinkol.
+`cli/` is claude-swap's code, MIT-licensed, by Onur Cetinkol; its LICENSE file stays with it. The extension depends on the CLI's documented JSON output ([cli/docs/json-output.md](cli/docs/json-output.md), `schemaVersion` 1).

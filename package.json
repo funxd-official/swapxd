@@ -36,8 +36,8 @@
       "properties": {
         "swapxd.cliPath": {
           "type": "string",
-          "default": "cswap",
-          "description": "Path to the claude-swap CLI (cswap)."
+          "default": "swapxd",
+          "description": "Path to the swapxd CLI (the copy of claude-swap in cli/). `cswap` works too."
         },
         "swapxd.refreshIntervalSeconds": {
           "type": "number",
