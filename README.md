@@ -19,6 +19,10 @@ uv tool install ./cli
 
 Add your accounts once with `swapxd add` / `swapxd login`, or with the + button in the panel.
 
+## Install the extension
+
+A packaged build is in [dist/swapxd-0.0.1.vsix](dist/swapxd-0.0.1.vsix). In VS Code: Extensions, the `...` menu, "Install from VSIX…". Rebuild it after code changes with `npx @vscode/vsce package --skip-license -o dist/`.
+
 ## What it does
 
 | In VS Code | Runs |
