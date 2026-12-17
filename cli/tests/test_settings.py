@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from claude_swap.exceptions import ConfigError
-from claude_swap.settings import (
+from swapxd.exceptions import ConfigError
+from swapxd.settings import (
     CLAUDE_DISABLE_ACCOUNT_DIALOG_ENV,
     SETTING_SPECS,
     atomic_write_json,
@@ -247,16 +247,16 @@ class TestRunSettings:
 
 
 class TestUpdateSettings:
-    def test_missing_file_checks(self, tmp_path: Path):
-        assert load_update_settings(tmp_path) == UpdateSettings(check=True)
+    def test_missing_file_does_not_check(self, tmp_path: Path):
+        assert load_update_settings(tmp_path) == UpdateSettings(check=False)
 
     def test_reads_false(self, tmp_path: Path):
         settings_path(tmp_path).write_text(json.dumps({"updates": {"check": False}}))
         assert load_update_settings(tmp_path).check is False
 
     def test_non_boolean_falls_back_to_default(self, tmp_path: Path):
-        settings_path(tmp_path).write_text(json.dumps({"updates": {"check": "false"}}))
-        assert load_update_settings(tmp_path).check is True
+        settings_path(tmp_path).write_text(json.dumps({"updates": {"check": "true"}}))
+        assert load_update_settings(tmp_path).check is False
 
     def test_set_and_unset_updates_check(self, tmp_path: Path):
         assert set_setting(tmp_path, "updates.check", "false") is False
@@ -319,7 +319,7 @@ class TestUsageSettings:
         settings_path(tmp_path).write_text(
             json.dumps({"usage": {"headerProbe": True, "fableProbe": "yes"}})
         )
-        with caplog.at_level(logging.WARNING, logger="claude-swap"):
+        with caplog.at_level(logging.WARNING, logger="swapxd"):
             loaded = load_usage_settings(tmp_path)
         assert loaded == UsageSettings(header_probe=True, fable_probe=False)
         assert "usage.fableProbe must be true or false" in caplog.text
@@ -508,7 +508,7 @@ class TestUnrecognizedKeys:
             ("treshold", "threshold"),
             ("models", "model"),
             ("weekly_threshold", "weeklyThreshold"),
-            # A shortened name, as the `cswap auto` flags spell these two.
+            # A shortened name, as the `swapxd auto` flags spell these two.
             ("interval", "intervalSeconds"),
             ("cooldown", "cooldownSeconds"),
             ("hysteresis", "hysteresisPct"),
@@ -572,7 +572,7 @@ class TestUnrecognizedKeys:
         settings_path(tmp_path).write_text(json.dumps({
             "autoswitch": {"hysteresisPCT": 5, "futureKnob": True},
         }))
-        with caplog.at_level(logging.WARNING, logger="claude-swap"):
+        with caplog.at_level(logging.WARNING, logger="swapxd"):
             log_unrecognized_keys(tmp_path)
         assert _settings_warnings(caplog) == [
             "settings.json: 'autoswitch.hysteresisPCT' is not a key this version "
@@ -586,7 +586,7 @@ class TestUnrecognizedKeys:
         settings_path(tmp_path).write_text(
             json.dumps({"autoswitch": {"hysteresisPCT": 5}, "ui": {"them": "dark"}})
         )
-        with caplog.at_level(logging.WARNING, logger="claude-swap"):
+        with caplog.at_level(logging.WARNING, logger="swapxd"):
             load_settings(tmp_path)
             load_ui_settings(tmp_path)
             load_run_settings(tmp_path)
@@ -632,7 +632,7 @@ class TestAtomicWriteThroughSymlink:
     detaches it and the target silently stops updating. Covers the write
     itself plus the two placement decisions it forces: the temp file goes
     beside the RESOLVED target (else EXDEV across mounts), the 0700 chmod
-    stays on the directory cswap owns (else it narrows — or cannot touch —
+    stays on the directory swapxd owns (else it narrows — or cannot touch —
     a foreign one)."""
 
     def test_write_preserves_the_link_and_updates_the_target(self, tmp_path):
@@ -689,8 +689,8 @@ class TestAtomicWriteThroughSymlink:
         assert seen == [str(repo)], f"tmp must land beside the target, got {seen}"
 
     @pytest.mark.skipif(sys.platform == "win32", reason="POSIX modes")
-    def test_hardening_stays_on_the_directory_cswap_owns(self, tmp_path):
-        """The 0700 belongs to cswap's own dir. On the target's parent it
+    def test_hardening_stays_on_the_directory_swapxd_owns(self, tmp_path):
+        """The 0700 belongs to swapxd's own dir. On the target's parent it
         would narrow a foreign directory, and raise PermissionError when
         that parent cannot be chmod'ed at all."""
         repo = tmp_path / "repo"; repo.mkdir(mode=0o755)
@@ -902,7 +902,7 @@ class TestClaudeSettings:
         settings_path(tmp_path).write_text(
             json.dumps({"claude": {"disableAccountDialog": "nope"}})
         )
-        with caplog.at_level(logging.WARNING, logger="claude-swap"):
+        with caplog.at_level(logging.WARNING, logger="swapxd"):
             loaded = load_claude_settings(tmp_path)
         assert loaded == ClaudeSettings(disable_account_dialog=False)
         assert explicit_disable_account_dialog(tmp_path) is None
@@ -1018,7 +1018,7 @@ class TestApplyDisableAccountDialog:
 
 
 class TestAccountDialogHint:
-    """When `cswap auto` mentions claude.disableAccountDialog."""
+    """When `swapxd auto` mentions claude.disableAccountDialog."""
 
     @pytest.fixture(autouse=True)
     def _variable_not_in_environment(self, monkeypatch):

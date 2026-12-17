@@ -1,13 +1,13 @@
-"""Tests for the shared usage bar and its palette (``claude_swap.usage_bars``)."""
+"""Tests for the shared usage bar and its palette (``swapxd.usage_bars``)."""
 
 from __future__ import annotations
 
 import subprocess
 import sys
 
-from claude_swap import usage_bars
-from claude_swap.tui.theme import CSWAP_DARK, CSWAP_LIGHT
-from claude_swap.usage_bars import (
+from swapxd import usage_bars
+from swapxd.tui.theme import SWAPXD_DARK, SWAPXD_LIGHT
+from swapxd.usage_bars import (
     BAR_EMPTY,
     BAR_FILLED,
     BAR_HALF,
@@ -19,7 +19,7 @@ from claude_swap.usage_bars import (
 
 
 def test_light_palette_matches_the_light_theme():
-    light = Palette.from_theme(CSWAP_LIGHT)
+    light = Palette.from_theme(SWAPXD_LIGHT)
     assert (light.accent, light.sev_ok, light.sev_warn, light.sev_crit, light.track) == (
         Palette.LIGHT.accent,
         Palette.LIGHT.sev_ok,
@@ -27,7 +27,7 @@ def test_light_palette_matches_the_light_theme():
         Palette.LIGHT.sev_crit,
         Palette.LIGHT.track,
     )
-    assert Palette.from_theme(CSWAP_DARK) == Palette.DARK
+    assert Palette.from_theme(SWAPXD_DARK) == Palette.DARK
 
 
 def test_bar_fill_half_cell_and_track():
@@ -83,7 +83,7 @@ def test_light_tints_meet_AA_on_the_light_background():
 
 def test_importing_the_bar_module_does_not_import_textual():
     code = (
-        "import sys, claude_swap.usage_bars, claude_swap.usage_rows; "
+        "import sys, swapxd.usage_bars, swapxd.usage_rows; "
         "print('textual' in sys.modules)"
     )
     out = subprocess.run(

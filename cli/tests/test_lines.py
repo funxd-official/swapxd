@@ -6,8 +6,8 @@ import random
 
 import pytest
 
-from claude_swap import oauth
-from claude_swap.lines import (
+from swapxd import oauth
+from swapxd.lines import (
     BindingWindow,
     binding_window,
     line_headroom,

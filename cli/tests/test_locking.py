@@ -16,9 +16,9 @@ import pytest
 
 from tests.conftest import _advancing_clock, _thread_scoped_sleep, _crossing_clock
 
-from claude_swap import locking
-from claude_swap.exceptions import LockError
-from claude_swap.locking import FileLock
+from swapxd import locking
+from swapxd.exceptions import LockError
+from swapxd.locking import FileLock
 
 
 @contextlib.contextmanager
@@ -125,7 +125,7 @@ class TestFileLock:
         """A failure that is not contention is not waited out or disguised.
 
         Reported as a held lock, it read as "another instance may be running"
-        after the whole timeout, or "another cswap login is in progress"
+        after the whole timeout, or "another swapxd login is in progress"
         (#704), with nobody holding anything.
         """
         lock_path = tmp_path / ".lock"

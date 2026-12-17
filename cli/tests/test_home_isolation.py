@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from claude_swap import app_bundle, update_check
+from swapxd import app_bundle, update_check
 
 
 def test_isolation_dirs_share_one_unnumbered_root(tmp_path_factory):

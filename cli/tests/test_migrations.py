@@ -1,8 +1,8 @@
-"""Tests for one-time data migrations (claude_swap.migrations).
+"""Tests for one-time data migrations (swapxd.migrations).
 
 The remaining migration relocates macOS backup credentials from the service the
 third-party ``keyring`` library used (``claude-code``) into the ``security``-managed
-service (``claude-swap``). Both are reached through the ``security`` CLI wrapper,
+service (``swapxd``). Both are reached through the ``security`` CLI wrapper,
 which the autouse ``block_real_keychain`` guard replaces with an in-memory store,
 so the tests seed the legacy items there.
 """
@@ -15,12 +15,12 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from claude_swap import migrations
-from claude_swap.exceptions import MigrationIncomplete
-from claude_swap.macos_keychain import KeychainError, KeychainTimeout
-from claude_swap.migrations import run_migrations
-from claude_swap.models import Platform
-from claude_swap.switcher import KEYRING_SERVICE, ClaudeAccountSwitcher
+from swapxd import migrations
+from swapxd.exceptions import MigrationIncomplete
+from swapxd.macos_keychain import KeychainError, KeychainTimeout
+from swapxd.migrations import run_migrations
+from swapxd.models import Platform
+from swapxd.switcher import KEYRING_SERVICE, ClaudeAccountSwitcher
 
 EMAIL = "a@example.com"
 LEGACY_USER = f"account-1-{EMAIL}"
@@ -138,7 +138,7 @@ class TestPurgeWindows:
 class TestMacosKeyringToSecurity:
     """``migrate_macos_keyring_to_security``: relocate per-account backup creds
     from the legacy keyring service (``claude-code``) to the ``security``-managed
-    service (``claude-swap``). Both live in the same Keychain, here the in-memory
+    service (``swapxd``). Both live in the same Keychain, here the in-memory
     store the autouse guard installs."""
 
     def test_non_macos_skips(self, temp_home):
@@ -458,7 +458,7 @@ class TestKeychainPromptWait:
 
         keychain_reads.side_effect = second_prompt_unanswered
 
-        with pytest.raises(MigrationIncomplete, match="2 account.*cswap list"):
+        with pytest.raises(MigrationIncomplete, match="2 account.*swapxd list"):
             migrations.migrate_macos_keyring_to_security(switcher)
 
         # The third account is never read: no second window, no second wait.
@@ -507,7 +507,7 @@ class TestKeychainPromptWait:
         with pytest.raises(MigrationIncomplete) as raised:
             migrations.migrate_macos_keyring_to_security(switcher)
 
-        assert "cswap list" not in str(raised.value)
+        assert "swapxd list" not in str(raised.value)
         assert switcher._read_account_credentials("2", EMAIL_B) == "two"
 
     def test_timeout_without_a_person_still_tries_every_account(
@@ -525,7 +525,7 @@ class TestKeychainPromptWait:
 
         keychain_reads.side_effect = legacy_times_out
 
-        with pytest.raises(MigrationIncomplete, match="2 account.*cswap list"):
+        with pytest.raises(MigrationIncomplete, match="2 account.*swapxd list"):
             migrations.migrate_macos_keyring_to_security(switcher)
 
         assert _legacy_reads(keychain_reads) == [LEGACY_USER, LEGACY_USER_B]

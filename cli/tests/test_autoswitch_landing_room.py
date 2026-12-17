@@ -1,7 +1,7 @@
 """Where ``auto`` lands: an opportunistic move needs room, an escape prefers a healthy target.
 
 Replays one machine's log (0.29.0b1, ``--threshold 90 --strategy consume-first``, five
-accounts, live usage from ``cswap proxy``)::
+accounts, live usage from ``swapxd proxy``)::
 
     21:22:56  Account-2: 5h 16% used | others: #1: 5h 85% · 7d 51%, ...
     21:22:58  Switched Account-2 -> Account-1 (consume-first)
@@ -22,7 +22,7 @@ Two separate faults:
 
 from __future__ import annotations
 
-from claude_swap.autoswitch import NoSwitchEvent, SwitchEvent, TickOutcome
+from swapxd.autoswitch import NoSwitchEvent, SwitchEvent, TickOutcome
 from tests.test_autoswitch import _R_LATER, _R_LATEST, _R_SOON, EngineHarness, _usage7
 
 

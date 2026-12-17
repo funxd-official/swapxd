@@ -1,4 +1,4 @@
-// Keeps `cswap auto --json` running while swapxd.autoSwitch.enabled is on,
+// Keeps `swapxd auto --json` running while swapxd.autoSwitch.enabled is on,
 // and reports each event it prints.
 
 import { ChildProcess, spawn } from 'node:child_process';

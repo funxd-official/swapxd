@@ -2,7 +2,7 @@
 
 These tests never import or run rumps/AppKit. They exercise the pure helpers
 (settings store, title/label formatting, usage/snapshot adapters, log parsing)
-only — the auto-switch engine itself lives in ``claude_swap.autoswitch`` and is
+only — the auto-switch engine itself lives in ``swapxd.autoswitch`` and is
 tested there.
 """
 
@@ -16,11 +16,11 @@ from pathlib import Path
 
 import pytest
 
-from claude_swap import menubar, oauth
-from claude_swap.autoswitch import ErrorEvent
-from claude_swap.exceptions import ClaudeSwitchError
-from claude_swap.menubar import ENGINE_ERROR_REPEAT_S, should_surface_engine_error
-from claude_swap.switcher import USAGE_API_KEY, USAGE_RELOGIN_REQUIRED
+from swapxd import menubar, oauth
+from swapxd.autoswitch import ErrorEvent
+from swapxd.exceptions import ClaudeSwitchError
+from swapxd.menubar import ENGINE_ERROR_REPEAT_S, should_surface_engine_error
+from swapxd.switcher import USAGE_API_KEY, USAGE_RELOGIN_REQUIRED
 
 
 # --- notification identity -----------------------------------------------------
@@ -35,8 +35,8 @@ def test_notification_identity_creates_and_preserves_info_plist(tmp_path: Path):
 
     assert result == info
     data = plistlib.loads(info.read_bytes())
-    assert data["CFBundleIdentifier"] == "com.claude-swap.menubar"
-    assert data["CFBundleName"] == "claude-swap"
+    assert data["CFBundleIdentifier"] == "com.swapxd.menubar"
+    assert data["CFBundleName"] == "swapxd"
     assert data["ExistingKey"] == "kept"
 
 
@@ -54,8 +54,8 @@ def test_notification_identity_heals_corrupt_info_plist(tmp_path: Path):
 
     assert result == info
     data = plistlib.loads(info.read_bytes())
-    assert data["CFBundleIdentifier"] == "com.claude-swap.menubar"
-    assert data["CFBundleName"] == "claude-swap"
+    assert data["CFBundleIdentifier"] == "com.swapxd.menubar"
+    assert data["CFBundleName"] == "swapxd"
     assert not (executable.parent / "Info.plist.tmp").exists()
 
 
@@ -725,13 +725,13 @@ def test_run_without_rumps_raises_clean_error(monkeypatch):
     """A missing menubar extra surfaces as ClaudeSwitchError, not a traceback.
 
     The module is import-safe without rumps, so the CLI's ImportError guard
-    around ``from claude_swap.menubar import run`` can never fire — the import
+    around ``from swapxd.menubar import run`` can never fire — the import
     failure happens inside ``run()``. Blocking the import (a ``None`` entry in
     ``sys.modules`` makes ``import rumps`` raise) checks that ``run()`` turns
     it into the error type the CLI renders with the install hint.
     """
     monkeypatch.setitem(sys.modules, "rumps", None)
-    with pytest.raises(ClaudeSwitchError, match=r"claude-swap\[menubar\]"):
+    with pytest.raises(ClaudeSwitchError, match=r"swapxd\[menubar\]"):
         menubar.run(switcher=None)
 
 
@@ -857,34 +857,34 @@ def test_engine_error_table_is_pruned():
 
 
 def test_menu_note_keeps_the_state_and_drops_the_remedy():
-    from claude_swap.switcher import USAGE_RELOGIN_REQUIRED
+    from swapxd.switcher import USAGE_RELOGIN_REQUIRED
 
     note = menubar.SENTINEL_NOTES[USAGE_RELOGIN_REQUIRED]
-    assert "cswap login" in note, "premise: the note carries a remedy"
+    assert "swapxd login" in note, "premise: the note carries a remedy"
     assert menubar.menu_note(note) == "re-login needed"
 
 
 def test_the_relogin_tooltip_names_the_account_to_sign_in_again():
-    from claude_swap.switcher import USAGE_RELOGIN_REQUIRED
-    from claude_swap.usage_store import UsageEntry
+    from swapxd.switcher import USAGE_RELOGIN_REQUIRED
+    from swapxd.usage_store import UsageEntry
 
     note = menubar._account_display_usage(
         UsageEntry(sentinel=USAGE_RELOGIN_REQUIRED), 4
     )
-    assert note.endswith("run: cswap login 4")
+    assert note.endswith("run: swapxd login 4")
     assert menubar.menu_note(note) == "re-login needed"
 
 
-def test_the_login_command_runs_cswap_login_and_only_that(tmp_path):
+def test_the_login_command_runs_swapxd_login_and_only_that(tmp_path):
     """The script a terminal opens for the menu bar's sign-in entry: the
     resolved program, quoted, with ``login``."""
     path = menubar.write_login_command(
-        tmp_path, ["/Users/some one/.local/bin/cswap"]
+        tmp_path, ["/Users/some one/.local/bin/swapxd"]
     )
 
     assert path == tmp_path / "login.command"
     assert path.read_text(encoding="utf-8") == (
-        "#!/bin/sh\nexec '/Users/some one/.local/bin/cswap' login\n"
+        "#!/bin/sh\nexec '/Users/some one/.local/bin/swapxd' login\n"
     )
     if sys.platform != "win32":
         assert path.stat().st_mode & 0o777 == 0o700
@@ -911,13 +911,13 @@ def test_menu_note_leaves_a_short_note_alone():
 
 
 def test_account_row_shows_the_sentinel_state_not_the_remedy():
-    from claude_swap.switcher import USAGE_RELOGIN_REQUIRED
+    from swapxd.switcher import USAGE_RELOGIN_REQUIRED
 
     label = menubar.format_account_label(
         2, "b@x.com", menubar.SENTINEL_NOTES[USAGE_RELOGIN_REQUIRED]
     )
     assert label.endswith("re-login needed")
-    assert "cswap login" not in label
+    assert "swapxd login" not in label
 
 
 def test_set_tooltip_reaches_the_native_item_and_tolerates_its_absence():

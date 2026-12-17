@@ -9,7 +9,7 @@ import {
   shownUsage,
 } from '../src/cswapJson';
 
-// The example from claude-swap's README.
+// The example from the CLI's README.
 const LIST = JSON.stringify({
   schemaVersion: 1,
   activeAccountNumber: 2,
@@ -33,7 +33,7 @@ test('parses the account list', () => {
   assert.equal(list.accounts[0].usage?.fiveHour?.pct, 25);
 });
 
-test('a handled cswap error becomes a CswapError with its message', () => {
+test('a handled CLI error becomes a CswapError with its message', () => {
   const out = JSON.stringify({ schemaVersion: 1, error: { type: 'X', message: 'no accounts' } });
   assert.throws(() => parseAccountList(out), (e: unknown) => e instanceof CswapError && e.message === 'no accounts');
 });

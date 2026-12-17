@@ -1,4 +1,4 @@
-"""Tests for the `cswap config` subcommand (get/set/unset/list/path)."""
+"""Tests for the `swapxd config` subcommand (get/set/unset/list/path)."""
 
 from __future__ import annotations
 
@@ -9,18 +9,18 @@ from unittest.mock import patch
 
 import pytest
 
-from claude_swap import cli
-from claude_swap.switcher import ClaudeAccountSwitcher
+from swapxd import cli
+from swapxd.switcher import ClaudeAccountSwitcher
 
 
 def _run(argv: list[str], capsys) -> tuple[int, str, str]:
-    """Run `cswap config <argv>`; returns (exit_code, stdout, stderr).
+    """Run `swapxd config <argv>`; returns (exit_code, stdout, stderr).
 
     Success returns normally from main() (no sys.exit), errors raise
     SystemExit — normalize both to an exit code.
     """
     with patch("os.geteuid", return_value=1000, create=True), \
-         patch.object(sys, "argv", ["claude-swap", "config", *argv]):
+         patch.object(sys, "argv", ["swapxd", "config", *argv]):
         code = 0
         try:
             cli.main()
@@ -97,7 +97,7 @@ class TestConfigList:
         assert by_key["autoswitch.weeklyThreshold"]["value"] is None
         assert by_key["autoswitch.weeklyThreshold"]["isSet"] is False
         assert by_key["autoswitch.includeApiKeyAccounts"]["value"] is False
-        assert by_key["updates.check"]["value"] is True
+        assert by_key["updates.check"]["value"] is False
         assert payload["unrecognized"] == []
 
     def test_list_warns_about_keys_nothing_reads(self, temp_home, capsys):
@@ -365,14 +365,14 @@ class TestConfigMisc:
         assert "unset" in out
 
     def test_main_help_mentions_config(self, temp_home, capsys):
-        with patch.object(sys, "argv", ["claude-swap", "--help"]):
+        with patch.object(sys, "argv", ["swapxd", "--help"]):
             with pytest.raises(SystemExit) as excinfo:
                 cli.main()
         assert excinfo.value.code == 0
         assert "config" in capsys.readouterr().out
 
     def test_auto_picks_up_configured_threshold(self, temp_home, capsys):
-        """End-to-end: a value set via config drives `cswap auto`."""
+        """End-to-end: a value set via config drives `swapxd auto`."""
         _run(["set", "autoswitch.threshold", "77"], capsys)
 
         captured = {}
@@ -383,13 +383,13 @@ class TestConfigMisc:
                 captured["settings"] = settings
 
             def tick(self):
-                from claude_swap.autoswitch import TickOutcome
+                from swapxd.autoswitch import TickOutcome
 
                 return TickOutcome.NO_ACTION
 
-        with patch("claude_swap.autoswitch.AutoSwitchEngine", FakeEngine), \
+        with patch("swapxd.autoswitch.AutoSwitchEngine", FakeEngine), \
              patch("os.geteuid", return_value=1000, create=True), \
-             patch.object(sys, "argv", ["claude-swap", "auto", "--once"]):
+             patch.object(sys, "argv", ["swapxd", "auto", "--once"]):
             with pytest.raises(SystemExit):
                 cli.main()
         assert captured["settings"].threshold == 77.0
@@ -407,7 +407,7 @@ class TestWeeklyThresholdConfig:
         assert code == 1
         assert "expects a number" in err
         # No number spells "unset"; the error names the command that does.
-        assert "cswap config unset autoswitch.weeklyThreshold" in err
+        assert "swapxd config unset autoswitch.weeklyThreshold" in err
         assert not _settings_file(capsys).exists()
 
     def test_set_get_unset_round_trip(self, temp_home, capsys):
@@ -437,13 +437,13 @@ class TestWeeklyThresholdConfig:
                 captured["settings"] = settings
 
             def tick(self):
-                from claude_swap.autoswitch import TickOutcome
+                from swapxd.autoswitch import TickOutcome
 
                 return TickOutcome.NO_ACTION
 
-        with patch("claude_swap.autoswitch.AutoSwitchEngine", FakeEngine), \
+        with patch("swapxd.autoswitch.AutoSwitchEngine", FakeEngine), \
              patch("os.geteuid", return_value=1000, create=True), \
-             patch.object(sys, "argv", ["claude-swap", "auto", "--once"]):
+             patch.object(sys, "argv", ["swapxd", "auto", "--once"]):
             with pytest.raises(SystemExit):
                 cli.main()
         assert captured["settings"].threshold == 85.0
@@ -535,13 +535,13 @@ class TestDisableAccountDialogCli:
         assert "claude.disableAccountDialog = true" not in out
         assert claude_settings.read_text() == broken
 
-        # cswap did not record a choice that is not in effect.
+        # swapxd did not record a choice that is not in effect.
         code, out, _ = _run(["get", "claude.disableAccountDialog", "--json"], capsys)
         assert code == 0
         assert json.loads(out)["value"] is False
         assert json.loads(out)["isSet"] is False
 
-    def test_a_cswap_settings_file_it_cannot_write_leaves_claude_code_alone(
+    def test_a_swapxd_settings_file_it_cannot_write_leaves_claude_code_alone(
         self, claude_settings, capsys
     ):
         own = _settings_file(capsys)

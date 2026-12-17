@@ -1,4 +1,4 @@
-"""Tests for `cswap move` (ClaudeAccountSwitcher.move_account)."""
+"""Tests for `swapxd move` (ClaudeAccountSwitcher.move_account)."""
 
 import json
 import os
@@ -8,9 +8,9 @@ from unittest.mock import patch
 
 import pytest
 
-from claude_swap import macos_keychain, oauth
-from claude_swap.credentials import CredentialStore
-from claude_swap.exceptions import (
+from swapxd import macos_keychain, oauth
+from swapxd.credentials import CredentialStore
+from swapxd.exceptions import (
     AccountNotFoundError,
     ConfigError,
     CredentialError,
@@ -18,9 +18,9 @@ from claude_swap.exceptions import (
     SessionError,
     ValidationError,
 )
-from claude_swap.models import Platform
-from claude_swap.session import keychain_service_name
-from claude_swap.switcher import ClaudeAccountSwitcher
+from swapxd.models import Platform
+from swapxd.session import keychain_service_name
+from swapxd.switcher import ClaudeAccountSwitcher
 
 
 class TestMoveAccount:
@@ -99,7 +99,7 @@ class TestMoveAccount:
             def release(self):
                 pass
 
-        monkeypatch.setattr("claude_swap.switcher.FileLock", SpyLock)
+        monkeypatch.setattr("swapxd.switcher.FileLock", SpyLock)
         switcher.move_account("2", "5")
 
         assert entered == [switcher.lock_file]
@@ -142,7 +142,7 @@ class TestMoveAccount:
             def release(self):
                 pass
 
-        monkeypatch.setattr("claude_swap.switcher.FileLock", SpyLock)
+        monkeypatch.setattr("swapxd.switcher.FileLock", SpyLock)
         num_src, num_target, swapped = switcher.move_account("1", "2")
 
         assert (num_src, num_target, swapped) == ("1", "2", True)
@@ -263,7 +263,7 @@ class TestMoveAccount:
         ever reached — and raises ``ConfigError`` instead. The invariant
         this test exists to pin (nothing committed, the stale item
         survives) is unchanged; only which guard catches it first is."""
-        from claude_swap.credentials import SECURITY_SERVICE
+        from swapxd.credentials import SECURITY_SERVICE
 
         switcher = ClaudeAccountSwitcher()
         self._write(switcher, sample_sequence_data)
@@ -609,7 +609,7 @@ class TestMoveSessionProfileKeychain:
     On macOS the profile's credential lives in a keychain item whose service
     name is the hash of the profile DIR PATH
     (``session.keychain_service_name``), so ``os.replace`` on the dir leaves
-    the item behind at the old name. Nothing in cswap ever names that service
+    the item behind at the old name. Nothing in swapxd ever names that service
     again -- ``purge`` enumerates the profile dirs that still exist -- so an
     entry missed here is permanent.
     """
@@ -786,7 +786,7 @@ class TestMoveKeepsARefreshedLoginWithItsAccount:
     def test_move_refuses_while_the_login_is_being_refreshed(
         self, temp_home: Path, sample_sequence_data: dict
     ):
-        """`cswap move 2 5` in another terminal while a refresh of account 2
+        """`swapxd move 2 5` in another terminal while a refresh of account 2
         waits for the server's reply. Moved then, the account would keep the
         spent login in slot 5 and the new one would be set aside for slot 2,
         where nothing looks for it."""
@@ -801,7 +801,7 @@ class TestMoveKeepsARefreshedLoginWithItsAccount:
             return oauth.RefreshOutcome(_ROTATED, None)
 
         with patch(
-            "claude_swap.oauth.try_refresh_oauth_credentials",
+            "swapxd.oauth.try_refresh_oauth_credentials",
             side_effect=reply_during_a_move,
         ):
             outcome = switcher.consume_backup_grant("2", self.EMAIL, _STORED)

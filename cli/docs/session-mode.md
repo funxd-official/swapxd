@@ -1,31 +1,31 @@
-# Session mode: how `cswap run` works
+# Session mode: how `swapxd run` works
 
-Reference for `cswap run`. Everyday use, and mapping directories to accounts, are in the [README](../README.md#run-multiple-accounts-at-the-same-time-session-mode).
+Reference for `swapxd run`. Everyday use, and mapping directories to accounts, are in the [README](../README.md#run-multiple-accounts-at-the-same-time-session-mode).
 
 ## What a launch does
 
-`cswap run 2` starts Claude Code as account 2 in the current terminal and nowhere else. Your default login in `~/.claude`, every other terminal and the VS Code extension keep the account they had, so two accounts can work side by side.
+`swapxd run 2` starts Claude Code as account 2 in the current terminal and nowhere else. Your default login in `~/.claude`, every other terminal and the VS Code extension keep the account they had, so two accounts can work side by side.
 
-It does this without switching anything. Each account gets a profile directory of its own, and Claude Code is started with `CLAUDE_CONFIG_DIR` pointing at it. Everything after `--` is passed to `claude` unchanged, and cswap exits with claude's exit code.
+It does this without switching anything. Each account gets a profile directory of its own, and Claude Code is started with `CLAUDE_CONFIG_DIR` pointing at it. Everything after `--` is passed to `claude` unchanged, and swapxd exits with claude's exit code.
 
 ```bash
-cswap run 2                     # by slot number
-cswap run user@example.com      # by email, or by alias
-cswap run 2 -- --resume         # arguments for claude go after '--'
-cswap run                       # the account mapped to this directory (see cswap map)
+swapxd run 2                     # by slot number
+swapxd run user@example.com      # by email, or by alias
+swapxd run 2 -- --resume         # arguments for claude go after '--'
+swapxd run                       # the account mapped to this directory (see swapxd map)
 ```
 
 You can run the same account in several terminals; they share one profile.
 
-API-key accounts cannot be run in session mode. Make one your default login with `cswap switch` instead.
+API-key accounts cannot be run in session mode. Make one your default login with `swapxd switch` instead.
 
 ## Profiles
 
-A profile lives in `sessions/<slot>-<email>/` under the [backup directory](../README.md#data-locations). The first `cswap run` of an account creates it from the account's stored login, refreshing the token once so the session starts with a fresh one. Later launches reuse the profile after a local check that it is still signed in to the right account.
+A profile lives in `sessions/<slot>-<email>/` under the [backup directory](../README.md#data-locations). The first `swapxd run` of an account creates it from the account's stored login, refreshing the token once so the session starts with a fresh one. Later launches reuse the profile after a local check that it is still signed in to the right account.
 
 On macOS, Claude Code keeps each profile's login in a Keychain item of its own, separate from the default login's.
 
-A profile is removed together with its account (`cswap remove`), and all of them by `cswap purge`. When the account's stored login is replaced (you sign in to it again, or import it), the profile takes the new login on its next launch. A session that is running at that moment keeps its own copy until it exits.
+A profile is removed together with its account (`swapxd remove`), and all of them by `swapxd purge`. When the account's stored login is replaced (you sign in to it again, or import it), the profile takes the new login on its next launch. A session that is running at that moment keeps its own copy until it exits.
 
 ## What a session shares with `~/.claude`
 
@@ -40,7 +40,7 @@ A session is meant to feel like your normal Claude Code, so your setup follows y
 
 Because these are links, a change made inside a session, such as one made through `/config`, lands in `~/.claude` and shows up everywhere.
 
-If a profile already holds a file or folder of its own under one of these names, cswap leaves it alone and says `Not sharing <name>`. It only ever removes links and copies it created itself.
+If a profile already holds a file or folder of its own under one of these names, swapxd leaves it alone and says `Not sharing <name>`. It only ever removes links and copies it created itself.
 
 `--no-share` launches with a bare profile: none of the settings, skills and so on, and no mirrored MCP servers. It removes what an earlier launch shared. Chat history is a separate choice and stays shared unless you also pass `--no-share-history`.
 
@@ -53,8 +53,8 @@ Folders are shared through a directory junction, which needs no special rights. 
 History is shared by default: every account reads and writes the conversations in `~/.claude`, so a conversation started under one account shows up in `--resume` under the others.
 
 ```bash
-cswap run 2 --no-share-history            # this launch keeps the account's own history
-cswap config set run.shareHistory false   # every launch does
+swapxd run 2 --no-share-history            # this launch keeps the account's own history
+swapxd config set run.shareHistory false   # every launch does
 ```
 
 If an account kept its own history before (sharing was off), that history is merged into `~/.claude` on its next shared launch, and nothing already saved is deleted. When the same conversation file exists on both sides with different contents, one copy is kept and the other is set aside in `history-conflicts/` in the backup directory; the launch tells you when that happens.
@@ -75,26 +75,26 @@ Running the account that is already your default login starts plain `claude` on 
 
 Two exceptions:
 
-- `--require-session` refuses instead of launching. Use it in a script or wrapper that depends on the isolation, because a later `cswap switch` changes the account under a plain `claude`.
+- `--require-session` refuses instead of launching. Use it in a script or wrapper that depends on the isolation, because a later `swapxd switch` changes the account under a plain `claude`.
 - When the default login holds no usable token any more (missing, or emptied by Claude Code after a failed refresh), the account launches in its session profile from its stored login, since plain `claude` would only stop at "Not logged in".
 
-A bare `cswap run` in a directory with no mapping also starts plain `claude` on the default login. With `--require-session` it refuses instead.
+A bare `swapxd run` in a directory with no mapping also starts plain `claude` on the default login. With `--require-session` it refuses instead.
 
 ## Tokens
 
-A session refreshes its own copy of the account's token while it runs. After it exits, cswap captures the refreshed login back into the account's stored backup before a switch, swap, move or usage check uses it, so the two do not drift apart.
+A session refreshes its own copy of the account's token while it runs. After it exits, swapxd captures the refreshed login back into the account's stored backup before a switch, swap, move or usage check uses it, so the two do not drift apart.
 
-While a session is running, switching your default login onto the same account is allowed with a warning: two live copies of one login can invalidate each other. `cswap switch` refuses outright when the session has already refreshed past the stored backup, because activating that backup could only fail. Exit the session first, or pick another account.
+While a session is running, switching your default login onto the same account is allowed with a warning: two live copies of one login can invalidate each other. `swapxd switch` refuses outright when the session has already refreshed past the stored backup, because activating that backup could only fail. Exit the session first, or pick another account.
 
 ## Usage
 
-While a session runs, its account's usage is read with the session's own credential, which cswap never refreshes. If the server refuses that read, the account shows as token expired, and the read is not retried until the session renews the credential on its next call.
+While a session runs, its account's usage is read with the session's own credential, which swapxd never refreshes. If the server refuses that read, the account shows as token expired, and the read is not retried until the session renews the credential on its next call.
 
 ## While a session is running
 
-These commands refuse on an account with a running session, and name its process id: `cswap remove`, `cswap swap`, `cswap move`, and adding a different account into its slot. `cswap purge` refuses while any session is running. Exit the session and retry.
+These commands refuse on an account with a running session, and name its process id: `swapxd remove`, `swapxd swap`, `swapxd move`, and adding a different account into its slot. `swapxd purge` refuses while any session is running. Exit the session and retry.
 
-A `cswap run` that is still starting is not a running session yet. When it notices that `cswap swap`, `cswap move` or `cswap remove` changed which account its slot holds, it starts nothing and says to check `cswap list` and run the command again. A change that lands after its last check goes unnoticed.
+A `swapxd run` that is still starting is not a running session yet. When it notices that `swapxd swap`, `swapxd move` or `swapxd remove` changed which account its slot holds, it starts nothing and says to check `swapxd list` and run the command again. A change that lands after its last check goes unnoticed.
 
 Inside a session's own terminal, the commands that change accounts or the default login refuse as well: `switch`, `add`, `add-token`, `login`, `remove`, `swap`, `move`, `alias` and `purge`. Run them from a normal terminal.
 
@@ -110,10 +110,10 @@ The plain `claude` launches described above get your environment unchanged.
 
 ## Scripting
 
-cswap writes its own launch notices to stderr, so stdout carries only what claude prints:
+swapxd writes its own launch notices to stderr, so stdout carries only what claude prints:
 
 ```bash
-cswap run 2 -- -p "…" --output-format json | jq
+swapxd run 2 -- -p "…" --output-format json | jq
 ```
 
-`cswap run` must come first on the command line: write `cswap run 2 --debug`, not `cswap --debug run 2`.
+`swapxd run` must come first on the command line: write `swapxd run 2 --debug`, not `swapxd --debug run 2`.

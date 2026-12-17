@@ -1,4 +1,4 @@
-"""Tests for ``claude_swap.desktop``: one Claude Desktop window per account.
+"""Tests for ``swapxd.desktop``: one Claude Desktop window per account.
 
 Nothing here starts an app or reads the real process list: the process list,
 the lock file a running copy holds on Windows, the start and the activation
@@ -18,9 +18,9 @@ from pathlib import Path
 
 import pytest
 
-from claude_swap import desktop
-from claude_swap.exceptions import LockError
-from claude_swap.locking import FileLock
+from swapxd import desktop
+from swapxd.exceptions import LockError
+from swapxd.locking import FileLock
 
 APP = "/Applications/Claude.app/Contents/MacOS/Claude"
 HELPER = (
@@ -238,7 +238,7 @@ class TestOpenWindow:
         with FileLock(desktop.launch_lock_path(), timeout=0):
             pass  # released afterwards
 
-    def test_a_second_cswap_waits_and_then_gives_up(
+    def test_a_second_swapxd_waits_and_then_gives_up(
         self, mac: FakeMac, profile: Path, monkeypatch: pytest.MonkeyPatch
     ):
         monkeypatch.setattr(desktop, "_LOCK_TIMEOUT_S", 0.05)
@@ -250,7 +250,7 @@ class TestOpenWindow:
     def test_a_start_that_finds_the_backup_directory_gone_starts_nothing(
         self, mac: FakeMac, tmp_path: Path
     ):
-        """``cswap purge`` ran while this start waited for the lock, and the
+        """``swapxd purge`` ran while this start waited for the lock, and the
         account went with the directory. Nothing is made again."""
         backup = tmp_path / "purged"
         profile = desktop.profile_dir(backup, "user@example.com", "")
@@ -283,7 +283,7 @@ class TestStartsHeld:
     def test_lock_file_outlives_the_backup_directory(
         self, mac: FakeMac, tmp_path: Path
     ):
-        """``cswap purge`` deletes the backup directory while it holds the
+        """``swapxd purge`` deletes the backup directory while it holds the
         lock. A lock file inside it would be deleted too, and the next start
         would take a fresh one."""
         backup = tmp_path / "backup"
@@ -840,9 +840,9 @@ class TestStartOnWindows:
     def test_login_environment_leaves_out_what_only_this_process_holds(
         self, monkeypatch: pytest.MonkeyPatch
     ):
-        monkeypatch.setenv("CSWAP_ONLY_IN_THIS_PROCESS", "1")
+        monkeypatch.setenv("SWAPXD_ONLY_IN_THIS_PROCESS", "1")
         names = {name.upper() for name in desktop._login_env()}
-        assert "CSWAP_ONLY_IN_THIS_PROCESS" not in names
+        assert "SWAPXD_ONLY_IN_THIS_PROCESS" not in names
         # The machine's variables: the user's depend on the session the
         # tests run in.
         assert {"SYSTEMROOT", "PATH"} <= names

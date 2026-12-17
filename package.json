@@ -1,7 +1,7 @@
 {
   "name": "swapxd",
   "displayName": "swapxd",
-  "description": "Switch between Claude Code accounts from VS Code. A UI for the claude-swap (cswap) CLI.",
+  "description": "Switch between Claude Code accounts from VS Code. A UI for the swapxd CLI.",
   "version": "0.0.1",
   "publisher": "funxd-official",
   "repository": { "type": "git", "url": "https://github.com/funxd-official/swapxd" },
@@ -37,7 +37,7 @@
         "swapxd.cliPath": {
           "type": "string",
           "default": "swapxd",
-          "description": "Path to the swapxd CLI (the copy of claude-swap in cli/). `cswap` works too."
+          "description": "Path to the swapxd CLI (the copy of claude-swap in cli/)."
         },
         "swapxd.refreshIntervalSeconds": {
           "type": "number",
@@ -48,7 +48,7 @@
         "swapxd.autoSwitch.enabled": {
           "type": "boolean",
           "default": false,
-          "description": "Run `cswap auto` in the background and switch accounts before a limit is hit."
+          "description": "Run `swapxd auto` in the background and switch accounts before a limit is hit."
         },
         "swapxd.autoSwitch.threshold": {
           "type": "number",

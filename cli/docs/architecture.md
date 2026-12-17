@@ -6,7 +6,7 @@ Each topic has one home. What users see is in the [README](../README.md) and the
 
 ## What the tool does
 
-claude-swap keeps a backup of each Claude Code login in a numbered slot: the credential, and the `oauthAccount` section of `.claude.json`. Switching makes one slot the live login by writing it where Claude Code reads it. Usage display, auto-switch, session mode and the menu bar are all built on that.
+swapxd keeps a backup of each Claude Code login in a numbered slot: the credential, and the `oauthAccount` section of `.claude.json`. Switching makes one slot the live login by writing it where Claude Code reads it. Usage display, auto-switch, session mode and the menu bar are all built on that.
 
 It works on the same files and Keychain items Claude Code uses, and takes Claude Code's own locks while it does.
 
@@ -15,7 +15,7 @@ It works on the same files and Keychain items Claude Code uses, and takes Claude
 **Surfaces.** They parse input and render output, and hold no account logic.
 
 - `cli.py`: argument parsing and one function per command. `printer.py` styles the output; `json_output.py` owns the shapes of `--json` for list, status and switch.
-- `list_view.py`: the terminal layout of `cswap list` and `cswap status`, with a usage bar per window. Piped or captured output keeps the plain layout. `usage_rows.py` walks a measurement into the rows both layouts print, and `usage_bars.py` holds the bar and the palette that this layout and the TUI paint with.
+- `list_view.py`: the terminal layout of `swapxd list` and `swapxd status`, with a usage bar per window. Piped or captured output keeps the plain layout. `usage_rows.py` walks a measurement into the rows both layouts print, and `usage_bars.py` holds the bar and the palette that this layout and the TUI paint with.
 - `tui/`: the Textual dashboard. Blocking work runs in thread workers, never on the UI loop.
 - `menubar.py`: the macOS menu bar shell. `launch_agent.py` runs it under launchd and `app_bundle.py` gives it a bundle identifier.
 
@@ -23,9 +23,9 @@ It works on the same files and Keychain items Claude Code uses, and takes Claude
 
 - `switcher.py`: `ClaudeAccountSwitcher`. Slots, add, remove, switch, swap, move, usage collection and the token refresh gate. See the map below.
 - `autoswitch.py`: `AutoSwitchEngine`. Decides when to switch and reports through typed events; it never prints. `lines.py` holds the per-window switch lines.
-- `session.py`: `SessionManager`, behind `cswap run`. `mappings.py` maps a directory to an account.
-- `signin.py`: runs Claude Code's own sign-in in a scratch profile for `cswap login` and returns what it stored.
-- `desktop.py`: behind `cswap desktop`. Starts a copy of the Claude Desktop app per account on a data folder of its own and finds the running ones.
+- `session.py`: `SessionManager`, behind `swapxd run`. `mappings.py` maps a directory to an account.
+- `signin.py`: runs Claude Code's own sign-in in a scratch profile for `swapxd login` and returns what it stored.
+- `desktop.py`: behind `swapxd desktop`. Starts a copy of the Claude Desktop app per account on a data folder of its own and finds the running ones.
 - `usage_store.py`: `UsageStore`, the per-account usage table. `poll_policy.py` holds every polling number. `snapshot_source.py` is the read path for dashboards.
 - `oauth.py`: the token, usage and profile endpoints, the header probe, and the formatting of reset times. `subscription.py` reads the plan label; `pace.py` computes the weekly pace marker.
 - `transfer.py`: export and import. `settings.py`: `settings.json`. `migrations.py`: one-time data migrations. `update_check.py`: the PyPI version check.
@@ -34,7 +34,7 @@ It works on the same files and Keychain items Claude Code uses, and takes Claude
 
 - `credentials.py`: `CredentialStore`, which decides Keychain or file and reads and writes both. `macos_keychain.py` wraps the `security` tool.
 - `paths.py`: resolves Claude Code's config and credential paths the way Claude Code does, and the backup root.
-- `claude_locks.py`: Claude Code's lock protocol. `locking.py`: cswap's own `FileLock`.
+- `claude_locks.py`: Claude Code's lock protocol. `locking.py`: swapxd's own `FileLock`.
 - `process_detection.py`: finds running Claude Code instances. `spawn.py`: runs helper processes without `fork()`.
 - `fsutil.py`: atomic writes and link helpers. It imports nothing from the package.
 
@@ -51,7 +51,7 @@ It is one class of about 8,000 lines. The methods sit in roughly this order:
 | Adding and removing accounts | `add_account`, `add_account_from_token`, `login_account`, `remove_account` |
 | Fetching usage | `_fetch_active_usage`, `_fetch_account_usage`, `_collect_usage_entries` |
 | What dashboards read | `accounts_snapshot` |
-| `cswap list` and `cswap status` | `list_accounts`, `status` |
+| `swapxd list` and `swapxd status` | `list_accounts`, `status` |
 | Switching | `switch`, `switch_to`, `_classify_outgoing_credential`, `_perform_switch` |
 
 ## State on disk
@@ -67,16 +67,16 @@ Everything lives under the backup root (its location per platform is in the [REA
 | `autoswitch_state.json` | `autoswitch.py` | Cooldown and quarantined accounts |
 | `mappings.json` | `mappings.py` | Directory to account |
 | `sessions/<num>-<email>/` | `session.py` | One Claude Code profile per account |
-| `signin/` | `signin.py` | The scratch Claude Code profile of a `cswap login`, present only while one runs |
+| `signin/` | `signin.py` | The scratch Claude Code profile of a `swapxd login`, present only while one runs |
 | `desktop/<email>-<hash>/` | `desktop.py` | One Claude Desktop data folder per account, with that window's own sign-in |
 
 ## Flows that cross modules
 
 ### Usage collection
 
-Every surface gets usage from one function, `_collect_usage_entries` in `switcher.py`. `cswap list`, `cswap status` and the usage-aware switch strategies call it on demand. The TUI and the menu bar reach it through `SnapshotSource.take`. The auto engine calls it on its own schedule from `_collect_scheduled_usage`.
+Every surface gets usage from one function, `_collect_usage_entries` in `switcher.py`. `swapxd list`, `swapxd status` and the usage-aware switch strategies call it on demand. The TUI and the menu bar reach it through `SnapshotSource.take`. The auto engine calls it on its own schedule from `_collect_scheduled_usage`.
 
-A caller only nominates accounts. Whether a request is actually sent is decided in one place, `UsageStore.reserve`, which checks freshness, backoff, another process's claim and the stored poll plan under the store lock, then hands out a lease. This is why a dashboard that repaints every few seconds sends no more requests than one `cswap list`.
+A caller only nominates accounts. Whether a request is actually sent is decided in one place, `UsageStore.reserve`, which checks freshness, backoff, another process's claim and the stored poll plan under the store lock, then hands out a lease. This is why a dashboard that repaints every few seconds sends no more requests than one `swapxd list`.
 
 The fetch runs with no store lock held. `UsageStore.record` then merges the result: a success replaces the last good reading and stores the next poll time from `poll_policy.py`; a failure only updates the backoff fields, so the last good reading keeps being shown.
 
@@ -84,7 +84,7 @@ Read next: the module docstrings of `usage_store.py`, `poll_policy.py` and `snap
 
 ### A switch
 
-`switch` picks a target and `switch_to` is given one; both end in `_perform_switch`. It takes three locks in a fixed order: cswap's own lock, Claude Code's credential lock, Claude Code's config lock. Under them it:
+`switch` picks a target and `switch_to` is given one; both end in `_perform_switch`. It takes three locks in a fixed order: swapxd's own lock, Claude Code's credential lock, Claude Code's config lock. Under them it:
 
 1. backs up the outgoing login into its slot, after `_classify_outgoing_credential` decides whether the live credential really belongs to that slot;
 2. reads the target slot's backup;
@@ -106,7 +106,7 @@ Read next: the docstrings of `consume_backup_grant` and `_fetch_active_usage`.
 
 ### Session mode
 
-`cswap run` calls `SessionManager.run`. `setup_session` creates or reuses the account's profile directory, seeds it with the slot's credential, and links the user's settings and history from `~/.claude` into it. Claude Code is then started with `CLAUDE_CONFIG_DIR` pointing at the profile, which leaves the default login untouched.
+`swapxd run` calls `SessionManager.run`. `setup_session` creates or reuses the account's profile directory, seeds it with the slot's credential, and links the user's settings and history from `~/.claude` into it. Claude Code is then started with `CLAUDE_CONFIG_DIR` pointing at the profile, which leaves the default login untouched.
 
 If the account is already the active default login, it starts plain `claude` instead, because two copies of one credential drift apart.
 
@@ -114,7 +114,7 @@ Read next: the module docstring of `session.py`.
 
 ### A sign-in
 
-`cswap login` calls `login_account`, which starts with `signin.run`: Claude Code's own `claude auth login`, run with `CLAUDE_CONFIG_DIR` pointing at a scratch directory, so the live login is not touched. cswap speaks no OAuth for this. It reads back the account and the credential Claude Code stored in that directory and deletes it.
+`swapxd login` calls `login_account`, which starts with `signin.run`: Claude Code's own `claude auth login`, run with `CLAUDE_CONFIG_DIR` pointing at a scratch directory, so the live login is not touched. swapxd speaks no OAuth for this. It reads back the account and the credential Claude Code stored in that directory and deletes it.
 
 `login_account` then checks whose credential it is and, under the three locks a switch takes, stores it in the slot that account already has or in a new one. A new slot is not activated. When the account is the one Claude Code is using, the live login is rewritten from the slot before the locks are released, so a switch never finds the slot holding a newer login than the live store.
 
@@ -122,13 +122,13 @@ Read next: the module docstring of `signin.py`, and the docstring of `login_acco
 
 ### Auto-switch
 
-`AutoSwitchEngine.tick` collects usage, ranks the candidates (`_rank_candidates`), freshens the chosen target's token (`_freshen_target`) and calls `switcher.switch_to`. `cswap auto`, the TUI's auto screen and the menu bar all run this same engine and render its events. Cooldown and quarantine are kept in `autoswitch_state.json` under their own lock, so a cron-driven `--once` and a long-running loop agree.
+`AutoSwitchEngine.tick` collects usage, ranks the candidates (`_rank_candidates`), freshens the chosen target's token (`_freshen_target`) and calls `switcher.switch_to`. `swapxd auto`, the TUI's auto screen and the menu bar all run this same engine and render its events. Cooldown and quarantine are kept in `autoswitch_state.json` under their own lock, so a cron-driven `--once` and a long-running loop agree.
 
 Read next: the module docstring of `autoswitch.py`. The rules as users see them are in [auto-switch.md](auto-switch.md).
 
 ## Rules that hold everywhere
 
-- **Lock order.** cswap's lock, then Claude Code's credential lock, then its config lock. Never the other way round.
+- **Lock order.** swapxd's lock, then Claude Code's credential lock, then its config lock. Never the other way round.
 - **No network under a lock.** A switch does only local I/O under its locks, and the usage store never holds its lock across a fetch. The single deliberate exception is the token refresh described above.
 - **A used refresh token's successor is never dropped.** Once the refresh is posted, the new credential is persisted or stashed, whatever else fails.
 - **A live credential enters a slot only when it is known to belong there.** Writing another account's credential into a slot destroys that slot's only refresh token.

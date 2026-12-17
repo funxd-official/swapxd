@@ -1,12 +1,12 @@
-# Contributing to claude-swap
+# Contributing to swapxd
 
-Thanks for wanting to help. I maintain claude-swap in my spare time, and a lot of what is good in it came from other people. Bug reports, ideas, documentation fixes and code are all welcome, whether this is your first contribution anywhere or your hundredth.
+Thanks for wanting to help. I maintain swapxd in my spare time, and a lot of what is good in it came from other people. Bug reports, ideas, documentation fixes and code are all welcome, whether this is your first contribution anywhere or your hundredth.
 
 ## Ways to help
 
-- **Report a bug.** Use the [bug report form](https://github.com/realiti4/claude-swap/issues/new/choose). It asks for the few things needed to reproduce the problem and tells you what to redact.
+- **Report a bug.** Use the [bug report form](https://github.com/funxd-official/swapxd/issues/new/choose). It asks for the few things needed to reproduce the problem and tells you what to redact.
 - **Report a security problem.** Do it privately; [SECURITY.md](SECURITY.md) says how.
-- **Suggest something.** Use the feature request form for a concrete proposal, or [Discussions](https://github.com/realiti4/claude-swap/discussions) for a question or a half-formed idea.
+- **Suggest something.** Use the feature request form for a concrete proposal, or [Discussions](https://github.com/funxd-official/swapxd/discussions) for a question or a half-formed idea.
 - **Improve the documentation.** Typos, unclear sentences and missing examples are all worth a pull request.
 - **Send code.** The rest of this page is about that.
 
@@ -21,28 +21,28 @@ For a new feature, a new flag or a change to how something is meant to behave, p
 You need [uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python for you.
 
 ```bash
-git clone https://github.com/realiti4/claude-swap.git
-cd claude-swap
+git clone https://github.com/funxd-official/swapxd.git
+cd swapxd
 uv sync
-uv run cswap help
+uv run swapxd help
 ```
 
-`uv run cswap ...` runs the code in your checkout, not an installed copy. To work on the macOS menu bar, use `uv sync --extra menubar`.
+`uv run swapxd ...` runs the code in your checkout, not an installed copy. To work on the macOS menu bar, use `uv sync --extra menubar`.
 
 ## Trying your change
 
 The copy in your checkout works on your real accounts, so save a copy of them before you experiment. Keep the file outside the checkout: it holds your logins in plain text.
 
 ```bash
-cswap export ~/cswap-backup.cswap --full
+swapxd export ~/swapxd-backup.swapxd --full
 ```
 
-Treat it as a safety net, not an undo button. Login tokens rotate, so an older export can hold a token that no longer works. If an account goes missing, `cswap import ~/cswap-backup.cswap` puts it back and leaves working accounts alone. If an account ends up needing a fresh login, [Refresh expired tokens](README.md#refresh-expired-tokens) in the README says how.
+Treat it as a safety net, not an undo button. Login tokens rotate, so an older export can hold a token that no longer works. If an account goes missing, `swapxd import ~/swapxd-backup.swapxd` puts it back and leaves working accounts alone. If an account ends up needing a fresh login, [Refresh expired tokens](README.md#refresh-expired-tokens) in the README says how.
 
 A few things that help when something misbehaves:
 
-- Add `--debug` to a command to see debug logging, for example `uv run cswap list --debug`.
-- The log file is `claude-swap.log` in the data directory (its location per platform is in the [README](README.md#data-locations)).
+- Add `--debug` to a command to see debug logging, for example `uv run swapxd list --debug`.
+- The log file is `swapxd.log` in the data directory (its location per platform is in the [README](README.md#data-locations)).
 - For VS Code, `.vscode/launch.json` has debugger configurations ready, including one that asks for the arguments.
 
 ## Tests

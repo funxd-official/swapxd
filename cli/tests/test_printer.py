@@ -9,7 +9,7 @@ from io import StringIO
 
 import pytest
 
-from claude_swap import printer
+from swapxd import printer
 from tests.conftest import _deterministic_colour
 
 
@@ -164,7 +164,7 @@ class TestLinePrinters:
 
 
 def test_force_color_overrides_and_restores():
-    from claude_swap import printer
+    from swapxd import printer
     saved = printer._colors_enabled
     try:
         printer._colors_enabled = False
@@ -294,7 +294,7 @@ class TestColourEnvDoesNotLeakIntoTests:
         """
         assert "PYTHON_COLORS" not in os.environ
         if sys.version_info >= (3, 14):
-            help_text = argparse.ArgumentParser(prog="cswap").format_help()
+            help_text = argparse.ArgumentParser(prog="swapxd").format_help()
             assert "\x1b[" not in help_text
 
 

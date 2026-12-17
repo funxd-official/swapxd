@@ -1,4 +1,4 @@
-"""Tests for claude_swap.logging_config."""
+"""Tests for swapxd.logging_config."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from claude_swap.logging_config import setup_logging
+from swapxd.logging_config import setup_logging
 
 posix_only = pytest.mark.skipif(os.name != "posix", reason="POSIX mode bits")
 
@@ -27,7 +27,7 @@ def _close(logger: logging.Logger) -> None:
 def test_setup_does_not_create_dir(tmp_path: Path):
     """Calling setup_logging must not materialize the log directory.
 
-    The log dir lives under the cswap backup root; pre-creating it laid down
+    The log dir lives under the swapxd backup root; pre-creating it laid down
     cache/log artifacts that later tripped the legacy → XDG migration
     collision check (see paths.migrate_legacy_backup_dir).
     """
@@ -52,7 +52,7 @@ def test_dir_is_created_on_first_log(tmp_path: Path):
         for handler in logger.handlers:
             handler.flush()
         assert log_dir.is_dir()
-        assert (log_dir / "claude-swap.log").exists()
+        assert (log_dir / "swapxd.log").exists()
     finally:
         for handler in logger.handlers[:]:
             handler.close()
@@ -83,7 +83,7 @@ def test_log_and_its_dir_are_created_owner_only(tmp_path: Path):
     try:
         logger.warning("trigger")
         assert _mode(log_dir) == 0o700
-        assert _mode(log_dir / "claude-swap.log") == 0o600
+        assert _mode(log_dir / "swapxd.log") == 0o600
     finally:
         os.umask(old_umask)
         _close(logger)
@@ -93,7 +93,7 @@ def test_log_and_its_dir_are_created_owner_only(tmp_path: Path):
 def test_an_existing_log_is_tightened_and_its_dir_left_alone(tmp_path: Path):
     log_dir = tmp_path / "data"
     log_dir.mkdir(mode=0o755)
-    log_file = log_dir / "claude-swap.log"
+    log_file = log_dir / "swapxd.log"
     log_file.write_text("earlier line\n")
     log_file.chmod(0o644)
     logger = setup_logging(log_dir)
@@ -116,10 +116,10 @@ def test_a_rollover_keeps_both_files_owner_only(tmp_path: Path):
         handler.maxBytes = 200
         for _ in range(8):
             logger.warning("x" * 80)
-        rotated = log_dir / "claude-swap.log.1"
+        rotated = log_dir / "swapxd.log.1"
         assert rotated.exists()
         assert _mode(rotated) == 0o600
-        assert _mode(log_dir / "claude-swap.log") == 0o600
+        assert _mode(log_dir / "swapxd.log") == 0o600
     finally:
         os.umask(old_umask)
         _close(logger)

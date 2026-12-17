@@ -1,5 +1,5 @@
-// Types and parsing for the JSON that `cswap ... --json` prints.
-// Contract: https://github.com/realiti4/claude-swap/blob/main/docs/json-output.md
+// Types and parsing for the JSON that `swapxd ... --json` prints.
+// Contract: cli/docs/json-output.md
 // It is additive, so unknown fields are ignored and every optional field may be absent.
 // This file must not import `vscode`, so it can be tested with plain Node.
 
@@ -38,7 +38,7 @@ export interface SwitchResult {
   reason?: string;
 }
 
-/** One line of `cswap auto --json`. */
+/** One line of `swapxd auto --json`. */
 export interface AutoEvent {
   event: string;
   [key: string]: unknown;
@@ -51,19 +51,19 @@ function parseObject(stdout: string): Record<string, unknown> {
   try {
     data = JSON.parse(stdout);
   } catch {
-    throw new CswapError('cswap did not print JSON: ' + stdout.trim().slice(0, 200));
+    throw new CswapError('swapxd did not print JSON: ' + stdout.trim().slice(0, 200));
   }
   if (typeof data !== 'object' || data === null) {
-    throw new CswapError('cswap printed JSON that is not an object');
+    throw new CswapError('swapxd printed JSON that is not an object');
   }
   const obj = data as Record<string, unknown>;
   const error = obj.error as { message?: string } | undefined;
   if (error) {
-    throw new CswapError(error.message ?? 'cswap reported an error');
+    throw new CswapError(error.message ?? 'swapxd reported an error');
   }
   if (obj.schemaVersion !== SUPPORTED_SCHEMA_VERSION) {
     throw new CswapError(
-      `cswap JSON schema ${String(obj.schemaVersion)} is not supported (expected ${SUPPORTED_SCHEMA_VERSION})`
+      `swapxd JSON schema ${String(obj.schemaVersion)} is not supported (expected ${SUPPORTED_SCHEMA_VERSION})`
     );
   }
   return obj;

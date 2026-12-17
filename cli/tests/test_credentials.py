@@ -13,7 +13,7 @@ writes rotations keychain-only on macOS, so a custom profile frequently has no
 plaintext file at all and would render as "no credentials" while logged in.
 
 The write side has the same split (#206) and is answered the other way round:
-cswap does not author claude's hashed item, so under a custom profile it stops
+swapxd does not author claude's hashed item, so under a custom profile it stops
 writing the unsuffixed one — which belongs to a login it was not asked to touch
 — and seeds the profile's own ``.credentials.json`` instead.
 """
@@ -26,14 +26,14 @@ from pathlib import Path
 
 import pytest
 
-from claude_swap import macos_keychain
-from claude_swap.credentials import (
+from swapxd import macos_keychain
+from swapxd.credentials import (
     CLAUDE_CODE_KEYCHAIN_SERVICE,
     CLAUDE_CODE_MANAGED_KEYCHAIN_SERVICE,
     CredentialStore,
 )
-from claude_swap.models import Platform
-from claude_swap.session import keychain_service_name
+from swapxd.models import Platform
+from swapxd.session import keychain_service_name
 
 
 class _Host:
@@ -115,7 +115,7 @@ class TestActiveReadStaysOnOneProfile:
 
         seen: list[str] = []
         monkeypatch.setattr(
-            "claude_swap.macos_keychain.get_password",
+            "swapxd.macos_keychain.get_password",
             _keychain(
                 {
                     CLAUDE_CODE_KEYCHAIN_SERVICE: DEFAULT_PROFILE_CREDS,
@@ -152,7 +152,7 @@ class TestActiveReadStaysOnOneProfile:
 
         seen: list[str] = []
         monkeypatch.setattr(
-            "claude_swap.macos_keychain.get_password",
+            "swapxd.macos_keychain.get_password",
             _keychain(
                 {
                     keychain_service_name(str(custom)): CUSTOM_PROFILE_CREDS,
@@ -182,7 +182,7 @@ class TestActiveReadStaysOnOneProfile:
 
         seen: list[str] = []
         monkeypatch.setattr(
-            "claude_swap.macos_keychain.get_password",
+            "swapxd.macos_keychain.get_password",
             _keychain({CLAUDE_CODE_KEYCHAIN_SERVICE: DEFAULT_PROFILE_CREDS}, seen),
         )
 
@@ -201,7 +201,7 @@ class TestActiveReadStaysOnOneProfile:
 
         seen: list[str] = []
         monkeypatch.setattr(
-            "claude_swap.macos_keychain.get_password",
+            "swapxd.macos_keychain.get_password",
             _keychain({CLAUDE_CODE_KEYCHAIN_SERVICE: DEFAULT_PROFILE_CREDS}, seen),
         )
 
@@ -226,7 +226,7 @@ class TestActiveReadStaysOnOneProfile:
 
         seen: list[str] = []
         monkeypatch.setattr(
-            "claude_swap.macos_keychain.get_password",
+            "swapxd.macos_keychain.get_password",
             _keychain({CLAUDE_CODE_KEYCHAIN_SERVICE: DEFAULT_PROFILE_CREDS}, seen),
         )
 
@@ -428,7 +428,7 @@ class TestActiveWriteStaysOnOneProfile:
         def locked(service: str, account: str) -> None:
             raise macos_keychain.KeychainError("keychain is locked")
 
-        monkeypatch.setattr("claude_swap.macos_keychain.delete_password", locked)
+        monkeypatch.setattr("swapxd.macos_keychain.delete_password", locked)
 
         store = CredentialStore(_Host(tmp_path / "backups"))
         store._write_credentials(TARGET_SLOT_CREDS)
@@ -523,7 +523,7 @@ class TestExplicitDefaultProfileKeepsTheOtherLogin:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, block_real_keychain
     ):
         """Nothing about the result may live in the process that switched: the
-        next cswap command starts with no memory of it."""
+        next swapxd command starts with no memory of it."""
         self._two_logins(tmp_path, monkeypatch, block_real_keychain)
         CredentialStore(_Host(tmp_path / "backups"))._write_credentials(
             TARGET_SLOT_CREDS
@@ -593,7 +593,7 @@ class TestExplicitDefaultProfileKeepsTheOtherLogin:
             return answering(service, account)
 
         monkeypatch.setattr(
-            "claude_swap.macos_keychain.get_password", managed_item_times_out
+            "swapxd.macos_keychain.get_password", managed_item_times_out
         )
 
         active = CredentialStore(_Host(tmp_path / "backups"))._read_active_credentials()
@@ -626,7 +626,7 @@ class TestSecureStorageOverride:
 
         seen: list[str] = []
         monkeypatch.setattr(
-            "claude_swap.macos_keychain.get_password",
+            "swapxd.macos_keychain.get_password",
             _keychain({CLAUDE_CODE_KEYCHAIN_SERVICE: DEFAULT_PROFILE_CREDS}, seen),
         )
 
@@ -647,7 +647,7 @@ class TestSecureStorageOverride:
 
         seen: list[str] = []
         monkeypatch.setattr(
-            "claude_swap.macos_keychain.get_password",
+            "swapxd.macos_keychain.get_password",
             _keychain(
                 {
                     keychain_service_name(str(secure)): SECURE_PROFILE_CREDS,

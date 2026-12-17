@@ -16,11 +16,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from claude_swap import locking, macos_keychain, signin
-from claude_swap.exceptions import LockError, SignInError
-from claude_swap.locking import FileLock
-from claude_swap.models import Platform
-from claude_swap.session import keychain_service_name
+from swapxd import locking, macos_keychain, signin
+from swapxd.exceptions import LockError, SignInError
+from swapxd.locking import FileLock
+from swapxd.models import Platform
+from swapxd.session import keychain_service_name
 
 CREDS = json.dumps({"claudeAiOauth": {
     "accessToken": "sk-ant-oat01-NEW", "refreshToken": "rt-new",

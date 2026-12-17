@@ -1,8 +1,8 @@
-# Working on claude-swap
+# Working on swapxd
 
 For coding agents and the people driving them.
 
-claude-swap switches Claude Code between several accounts. It reads and writes people's login credentials, so a careless change can cost someone their stored logins.
+swapxd switches Claude Code between several accounts. It reads and writes people's login credentials, so a careless change can cost someone their stored logins.
 
 Read [docs/architecture.md](docs/architecture.md) first. It says which module owns what, how a switch, a usage fetch and a token refresh run, and the rules that hold across the codebase: lock order, no network under a lock, what may be written into a slot.
 

@@ -1,4 +1,4 @@
-"""Tests for the terminal (bar) layout of `cswap list` and `cswap status`."""
+"""Tests for the terminal (bar) layout of `swapxd list` and `swapxd status`."""
 
 from __future__ import annotations
 
@@ -13,22 +13,22 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from claude_swap import list_view, printer
-from claude_swap.json_output import USAGE_API_KEY, USAGE_RELOGIN_REQUIRED
-from claude_swap.switcher import (
+from swapxd import list_view, printer
+from swapxd.json_output import USAGE_API_KEY, USAGE_RELOGIN_REQUIRED
+from swapxd.switcher import (
     ClaudeAccountSwitcher,
     _bar_row_widths,
     _usage_entry_lines,
 )
-from claude_swap.usage_bars import (
+from swapxd.usage_bars import (
     BAR_FILLED,
     BAR_MAX,
     BAR_TICK,
     SEV_OK_LIGHT,
     Palette,
 )
-from claude_swap.usage_rows import UsageRow
-from claude_swap.usage_store import UsageEntry
+from swapxd.usage_rows import UsageRow
+from swapxd.usage_store import UsageEntry
 
 _ESC = re.compile(r"\x1b\[[0-9;]*m")
 DAY = 86400
@@ -168,7 +168,7 @@ class TestRows:
             UsageEntry(sentinel=USAGE_API_KEY), None, 3, _layout()
         )
         assert "38;2;215;95;95" in relogin  # SEV_CRIT
-        assert "cswap login 3" in _ESC.sub("", relogin)
+        assert "swapxd login 3" in _ESC.sub("", relogin)
         assert "38;2;138;138;138" in api_key  # MUTED
 
     def test_expired_login_row_is_critical(self):
@@ -340,8 +340,8 @@ class TestTerminal:
 
     def test_import_cost_stays_on_the_terminal_path(self):
         code = (
-            "import sys, claude_swap.switcher; r1 = 'rich' in sys.modules; "
-            "import claude_swap.list_view; "
+            "import sys, swapxd.switcher; r1 = 'rich' in sys.modules; "
+            "import swapxd.list_view; "
             "print(r1, 'textual' in sys.modules)"
         )
         out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
@@ -367,8 +367,8 @@ def _run_list(switcher: ClaudeAccountSwitcher) -> None:
     with (
         patch.object(switcher, "_read_credentials", return_value=active_creds),
         patch.object(switcher, "_read_account_credentials", return_value=backup_creds),
-        patch("claude_swap.oauth.urllib.request.urlopen", return_value=response),
-        patch("claude_swap.switcher.get_running_instances", return_value=([], [])),
+        patch("swapxd.oauth.urllib.request.urlopen", return_value=response),
+        patch("swapxd.switcher.get_running_instances", return_value=([], [])),
     ):
         switcher.list_accounts()
 
@@ -460,7 +460,7 @@ def _list_output(
     with patch.object(switcher, "_read_credentials", return_value=creds), \
          patch.object(switcher, "_read_account_credentials", return_value=creds), \
          patch.object(switcher, "_collect_usage_entries", return_value=entries), \
-         patch("claude_swap.switcher.get_running_instances", return_value=([], [])):
+         patch("swapxd.switcher.get_running_instances", return_value=([], [])):
         switcher.list_accounts(usable_first=usable_first)
     return capsys.readouterr().out
 
@@ -517,7 +517,7 @@ class TestNarrowWindow:
         assert self._status(seeded, capsys, monkeypatch, 60, terminal=True) == plain
 
     def test_status_keeps_the_bars_at_80_columns(self, seeded, capsys, monkeypatch):
-        # Its rows start two columns in, three fewer than in cswap list, so
+        # Its rows start two columns in, three fewer than in swapxd list, so
         # the widest block still fits.
         printer._colors_enabled = False
         out = self._status(seeded, capsys, monkeypatch, 80, terminal=True)
@@ -527,7 +527,7 @@ class TestNarrowWindow:
 
 
 # ---------------------------------------------------------------------------
-# cswap list --usable-first
+# swapxd list --usable-first
 # ---------------------------------------------------------------------------
 
 

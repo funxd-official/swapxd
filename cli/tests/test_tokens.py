@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from claude_swap import tokens
+from swapxd import tokens
 
 
 def _iso(ts: float) -> str:
@@ -41,13 +41,13 @@ def _tool_result(ts):
 
 
 def _switch_line(ts, from_slot, to_slot):
-    """One claude-swap.log line, stamped the way logging_config stamps it (local time, ms)."""
+    """One swapxd.log line, stamped the way logging_config stamps it (local time, ms)."""
     stamp = datetime.fromtimestamp(ts)
     return (f"{stamp:%Y-%m-%d %H:%M:%S},{stamp.microsecond // 1000:03d} - INFO - "
             f"Switched from account {from_slot} to {to_slot}\n")
 
 
-def _log_switches(backup, *switches, name="claude-swap.log"):
+def _log_switches(backup, *switches, name="swapxd.log"):
     """Write ``(ts, from, to)`` switches to the log (or a rotated copy of it)."""
     (backup / name).write_text(
         "".join(_switch_line(*sw) for sw in switches), encoding="utf-8"
@@ -56,7 +56,7 @@ def _log_switches(backup, *switches, name="claude-swap.log"):
 
 @pytest.fixture
 def env(tmp_path):
-    backup = tmp_path / "cswap"
+    backup = tmp_path / "swapxd"
     backup.mkdir()
     config = tmp_path / "claude"
     project = config / "projects" / "-home-x-myproject"
@@ -202,7 +202,7 @@ def test_requests_are_credited_to_the_account_active_at_the_time(env):
     backup, config, project = env
     base = time.time() - 1000
     switch_at = datetime.fromtimestamp(base + 500).strftime("%Y-%m-%d %H:%M:%S")
-    (backup / "claude-swap.log").write_text(
+    (backup / "swapxd.log").write_text(
         f"{switch_at},000 - INFO - Switched from account 1 to 2\n", encoding="utf-8"
     )
     _write(project / "s.jsonl", [
@@ -399,11 +399,11 @@ def test_a_long_gap_before_a_reply_falls_back_to_the_reply_time(env):
 
 
 def test_switches_in_rotated_logs_are_read(env):
-    # The log rotates at 1 MB. A switch only in claude-swap.log.1 must still
+    # The log rotates at 1 MB. A switch only in swapxd.log.1 must still
     # count, or older requests land on the wrong account.
     backup, config, project = env
     base = time.time() - 1000
-    _log_switches(backup, (base + 100, "1", "2"), name="claude-swap.log.1")
+    _log_switches(backup, (base + 100, "1", "2"), name="swapxd.log.1")
     _log_switches(backup, (base + 500, "2", "3"))
     _write(project / "s.jsonl", [
         _user(base + 50), _reply(base + 51, "m1"),
@@ -452,8 +452,8 @@ def _owner(account, org="org-1"):
 LOGINS = {("acct-1", "org-1"): "1", ("acct-2", "org-1"): "2"}
 
 
-def test_a_cswap_run_session_is_credited_to_its_own_account(env):
-    # `cswap run 2` while account 1 is the default login, nothing logged:
+def test_a_swapxd_run_session_is_credited_to_its_own_account(env):
+    # `swapxd run 2` while account 1 is the default login, nothing logged:
     # the run session's owner is account 2, so its requests are account 2's.
     backup, config, project = env
     now = time.time()
@@ -466,8 +466,8 @@ def test_a_cswap_run_session_is_credited_to_its_own_account(env):
     assert [p.account for p in ledger.prompts(0, "1", LOGINS)] == ["1", "2"]
 
 
-def test_a_cswap_run_session_ignores_switches_of_the_default_login(env):
-    # The default login switches 1 -> 3 mid-session; the `cswap run 2`
+def test_a_swapxd_run_session_ignores_switches_of_the_default_login(env):
+    # The default login switches 1 -> 3 mid-session; the `swapxd run 2`
     # session keeps paying with account 2, and nothing of it is uncertain.
     backup, config, project = env
     base = time.time() - 1000
@@ -516,12 +516,12 @@ def test_session_owners_survive_the_cache(env):
 
 
 def test_the_json_report_says_the_account_split_is_an_estimate():
-    from claude_swap import cli
+    from swapxd import cli
     assert cli._tokens_json(24, {}, [])["accountsEstimated"] is True
 
 
 def test_the_json_report_uses_camel_case_keys_and_an_iso_time():
-    from claude_swap import cli
+    from swapxd import cli
     totals = {"1": {"sent": 30, "received": 5, "calls": 2, "prompts": 1, "cache_read": 20,
                     "uncertain_calls": 1, "uncertain_sent": 15}}
     prompt = tokens.Prompt(
@@ -545,7 +545,7 @@ def test_the_json_report_uses_camel_case_keys_and_an_iso_time():
 
 
 def test_the_text_report_says_the_account_split_is_an_estimate(capsys):
-    from claude_swap import cli
+    from swapxd import cli
     cli._print_tokens_report(24, {}, [])
     assert "estimate" in capsys.readouterr().out
 
@@ -633,7 +633,7 @@ def test_a_session_older_than_a_renumbering_is_credited_by_time(env):
     log = _switch_line(base + 500, "1", "2") + _renumber_line(
         base + 800, "Swapped slots: 1 (a@example.com) <-> 2 (b@example.com)"
     )
-    (backup / "claude-swap.log").write_text(log, encoding="utf-8")
+    (backup / "swapxd.log").write_text(log, encoding="utf-8")
     _write(project / "s.jsonl", [
         _owner("acct-1"), _user(base + 100), _reply(base + 101, "m1"),
         _user(base + 700), _reply(base + 701, "m2"),
@@ -646,7 +646,7 @@ def test_a_session_older_than_a_renumbering_is_credited_by_time(env):
 def test_a_session_started_after_a_renumbering_can_still_be_pinned(env):
     backup, config, project = env
     base = time.time() - 1000
-    (backup / "claude-swap.log").write_text(
+    (backup / "swapxd.log").write_text(
         _renumber_line(base + 50, "Removed account 3: c@example.com"), encoding="utf-8"
     )
     _write(project / "run.jsonl", [_owner("acct-2"), _user(base + 100), _reply(base + 101, "m1")])
@@ -654,7 +654,7 @@ def test_a_session_started_after_a_renumbering_can_still_be_pinned(env):
 
 
 def test_with_no_switch_logged_an_owner_other_than_current_is_pinned(env):
-    # The maintainer's case: `cswap run 2` while 1 is active and nothing was
+    # The maintainer's case: `swapxd run 2` while 1 is active and nothing was
     # ever switched. The default-login session stays on 1.
     backup, config, project = env
     now = time.time()
@@ -762,7 +762,7 @@ class _StubSwitcher:
 
 
 def test_stored_logins():
-    from claude_swap import cli
+    from swapxd import cli
     stub = _StubSwitcher(None, {
         "1": {"uuid": "acct-1", "organizationUuid": "org-1"},
         "2": {"uuid": "acct-2"},
@@ -776,7 +776,7 @@ def test_stored_logins():
 
 
 def test_tokens_command_json_credits_run_sessions(env, monkeypatch, capsys):
-    from claude_swap import cli
+    from swapxd import cli
     backup, config, project = env
     now = time.time()
     _write(project / "run.jsonl", [_owner("acct-2"), _user(now - 10), _reply(now - 9, "m1")])
@@ -846,11 +846,11 @@ def test_a_transcript_that_cannot_be_opened_does_not_stop_the_others(env):
 def test_a_default_login_session_opened_after_the_active_slot_moved_is_not_pinned(env):
     # By the log account 1 is active. It then moves to slot 4, which logs no
     # switch. A default-login session opened after that is owned by today's
-    # slot 4 while the log still says 1. It is not a `cswap run` session: the
+    # slot 4 while the log still says 1. It is not a `swapxd run` session: the
     # next switch takes it to account 2.
     backup, config, project = env
     base = time.time() - 1000
-    (backup / "claude-swap.log").write_text(
+    (backup / "swapxd.log").write_text(
         _switch_line(base + 100, "2", "1")
         + _renumber_line(base + 200, "Moved slot: 1 (a@example.com) -> 4")
         + _switch_line(base + 500, "4", "2"),
@@ -867,11 +867,11 @@ def test_a_default_login_session_opened_after_the_active_slot_moved_is_not_pinne
 
 def test_with_no_switch_logged_a_renumbering_does_not_stop_pinning(env):
     # With no switch in the log the active account is the current one, in
-    # today's numbers whatever was moved since. A `cswap run 2` session that
+    # today's numbers whatever was moved since. A `swapxd run 2` session that
     # began before the move is still account 2's.
     backup, config, project = env
     base = time.time() - 1000
-    (backup / "claude-swap.log").write_text(
+    (backup / "swapxd.log").write_text(
         _renumber_line(base + 500, "Moved slot: 1 (a@example.com) -> 4"), encoding="utf-8"
     )
     _write(project / "run.jsonl", [_owner("acct-2"), _user(base + 100), _reply(base + 101, "m1")])

@@ -1,4 +1,4 @@
-// Runs the cswap CLI. All account and credential handling stays in claude-swap;
+// Runs the swapxd CLI. All account and credential handling stays in the swapxd CLI;
 // this extension never reads or writes Claude credentials itself.
 
 import { execFile } from 'node:child_process';

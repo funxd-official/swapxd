@@ -19,9 +19,9 @@ from unittest.mock import patch
 
 import pytest
 
-from claude_swap import macos_keychain as _macos_keychain
-from claude_swap import oauth as _oauth
-from claude_swap import paths as _paths
+from swapxd import macos_keychain as _macos_keychain
+from swapxd import oauth as _oauth
+from swapxd import paths as _paths
 
 
 class RealStoreWriteBlocked(BaseException):
@@ -40,7 +40,7 @@ class RealStoreWriteBlocked(BaseException):
     protected it is already gone. A guard that itself unwinds cannot stop
     that; this one cannot unwind.
 
-    Measured incident: the real ``~/.local/share/claude-swap/sequence.json``
+    Measured incident: the real ``~/.local/share/swapxd/sequence.json``
     and ``credentials/*.enc`` were overwritten with the exact
     ``a@example.com``/``b@example.com`` pair ``EngineHarness.seed`` (this
     repo, ``tests/test_autoswitch.py``) writes.
@@ -68,7 +68,7 @@ def _freeze_real_store_specs() -> tuple[tuple[Path, bool], ...]:
     ``$HOME``/``CLAUDE_CONFIG_DIR``/``XDG_DATA_HOME``.
 
     This snapshot, not a live re-resolution, is what the audit hook always
-    compares candidate write targets against. Re-resolving ``claude_swap.
+    compares candidate write targets against. Re-resolving ``swapxd.
     paths`` at CHECK time (this guard's first draft) is tautological and
     wrong: during an isolated test those functions correctly resolve to the
     test's OWN tmp directory, so "does this write's target match what
@@ -91,10 +91,10 @@ def _freeze_real_store_specs() -> tuple[tuple[Path, bool], ...]:
       ``XDG_DATA_HOME`` are cleared for this resolution (then restored), so a
       developer who happens to have one of those exported in their normal
       shell still gets the default roots (``~/.claude``, ``~/.local/share/
-      claude-swap``) protected — the same three vars that fixture neutralizes
+      swapxd``) protected — the same three vars that fixture neutralizes
       for every test, regardless of ``temp_home``.
     * The AMBIENT-OVERRIDE roots: resolved WITHOUT clearing those vars, i.e.
-      exactly what ``claude_swap.paths`` resolves to under the environment as
+      exactly what ``swapxd.paths`` resolves to under the environment as
       it actually is at conftest import time. A developer with
       ``XDG_DATA_HOME`` exported outside ``$HOME`` in their normal shell has
       their REAL account store at that override path, not at the
@@ -103,17 +103,17 @@ def _freeze_real_store_specs() -> tuple[tuple[Path, bool], ...]:
       Both must be protected: the default-profile developer and the
       override-profile developer are both real users of this same conftest.
 
-    ``recursive=True`` roots (the cswap backup root, current-XDG and legacy)
-    are exclusively cswap's own data — everything beneath them is protected,
+    ``recursive=True`` roots (the swapxd backup root, current-XDG and legacy)
+    are exclusively swapxd's own data — everything beneath them is protected,
     any depth. This applies to an override-derived backup root too: it's
-    still cswap's own data regardless of which env var pointed at it.
+    still swapxd's own data regardless of which env var pointed at it.
 
-    ``recursive=False`` roots are directories cswap shares with unrelated
+    ``recursive=False`` roots are directories swapxd shares with unrelated
     machinery — notably ``~/.claude``, which also holds Claude Code CLI's
     OWN job/worktree/project state (this worktree itself lives under
     ``~/.claude/jobs/...``, several directories deep) and can contain a
     ``.pytest_cache``. Only DIRECT children are protected — exactly the
-    files ``claude_swap.paths``/``claude_locks`` ever place directly inside
+    files ``swapxd.paths``/``claude_locks`` ever place directly inside
     these dirs (``.credentials.json``, ``.config.json``,
     ``.oauth_refresh.lock``, sibling atomic-write tempfiles, and — via
     ``get_global_config_path().parent``, i.e. ``$HOME`` itself when no
@@ -221,11 +221,11 @@ def _derive_real_store_hints(
     overwhelming majority of audit events (Python's own imports, pytest's
     internals, unrelated stdlib file activity — the guard fires on EVERY
     "open" system-wide for the whole test run) are rejected with a plain
-    substring scan, not a function call into claude_swap.paths.
+    substring scan, not a function call into swapxd.paths.
 
-    C2: this used to be a hardcoded guess, ``(".claude", "claude-swap")`` —
+    C2: this used to be a hardcoded guess, ``(".claude", "swapxd")`` —
     correct for the two DEFAULT roots (the XDG backup root always ends in
-    ``/claude-swap``, the config home in ``/.claude``), but a developer with
+    ``/swapxd``, the config home in ``/.claude``), but a developer with
     ``CLAUDE_CONFIG_DIR=$HOME/work-profile`` exported has their real store at
     ``~/work-profile/.credentials.json``, which contains neither substring —
     so the pre-filter rejected it before the (correct) specs loop ever ran,
@@ -266,7 +266,7 @@ def _derive_real_store_hints(
     (computed once, correctly, at conftest import time) excluding it.
     """
     return tuple(
-        {".claude", "claude-swap"}
+        {".claude", "swapxd"}
         | {root.name for root, _r in specs if root.name and root != home}
     )
 
@@ -276,7 +276,7 @@ _REAL_STORE_HINTS = _derive_real_store_hints(_REAL_STORE_SPECS, _HOME_AT_FREEZE_
 # The single filename test_real_store_guard.py's controls plant in the real
 # store to prove the hook refuses them. Its removal is exempt so those cases
 # can clean up after themselves; nothing else may carry this name.
-_GUARD_PROBE_MARKER = ".cswap-test-real-store-guard-probe-DELETE-ME"
+_GUARD_PROBE_MARKER = ".swapxd-test-real-store-guard-probe-DELETE-ME"
 
 _WRITE_EVENTS = frozenset(
     {
@@ -480,7 +480,7 @@ def _isolate_real_home(request, tmp_path_factory, monkeypatch):
 
     Some tests (CLI/TUI argument tests that call ``main()``, etc.) construct a real
     ``ClaudeAccountSwitcher`` without the ``temp_home`` fixture. Without isolation
-    that switcher resolves to the real ``~/.claude-swap-backup`` — writing logs,
+    that switcher resolves to the real ``~/.swapxd-backup`` — writing logs,
     running data migrations, and reading the real account list. Redirect ``$HOME``
     to a throwaway dir unless the test already uses ``temp_home`` (which sets its
     own). Runs first (autouse, before the keychain guard and other fixtures).
@@ -505,12 +505,12 @@ def _isolate_real_home(request, tmp_path_factory, monkeypatch):
     # launch_agent.uninstall() deletes it: on a developer's Mac the real one
     # may be the very app drawing the menu bar while the suite runs.
     monkeypatch.setattr(
-        "claude_swap.app_bundle.APPLICATIONS_DIR",
+        "swapxd.app_bundle.APPLICATIONS_DIR",
         _iso_dir(tmp_path_factory, "isolated_applications"),
     )
     # Frozen at import from the real backup root, so no $HOME redirect reaches it.
     monkeypatch.setattr(
-        "claude_swap.update_check.CACHE_PATH",
+        "swapxd.update_check.CACHE_PATH",
         _iso_dir(tmp_path_factory, "isolated_update_check") / "update_check.json",
     )
     if "temp_home" in request.fixturenames:
@@ -528,7 +528,7 @@ def _isolate_real_home(request, tmp_path_factory, monkeypatch):
 def block_real_keychain(request, monkeypatch):
     """Safety net: no test may touch the real macOS Keychain.
 
-    Replaces the ``security``-CLI wrapper (``claude_swap.macos_keychain``) with an
+    Replaces the ``security``-CLI wrapper (``swapxd.macos_keychain``) with an
     in-memory fake. Tests marked
     ``@pytest.mark.no_keychain_fake`` opt out — either because they mock
     ``subprocess`` themselves (the wrapper's own unit tests) or because they run
@@ -565,11 +565,11 @@ def block_real_oauth_profile_fetch(request, monkeypatch):
     if request.node.get_closest_marker("no_oauth_profile_fake"):
         yield
         return
-    monkeypatch.setattr("claude_swap.oauth.fetch_oauth_profile", lambda token: None)
+    monkeypatch.setattr("swapxd.oauth.fetch_oauth_profile", lambda token: None)
     # Same endpoint, same rule: the plan collector runs on every `list` and
     # TUI snapshot, and test credentials carry an access token with no
     # `expiresAt`, which reads as valid — so it would otherwise go live too.
-    from claude_swap import subscription
+    from swapxd import subscription
 
     monkeypatch.setattr(
         subscription, "fetch_plan", lambda token, *a, **k: subscription.PlanFetch()
@@ -586,7 +586,7 @@ def block_real_desktop_start(monkeypatch):
     host. A test of the start itself replaces ``_spawn_detached`` with its
     own recorder. Yields the real function, for the test of it.
     """
-    from claude_swap import desktop
+    from swapxd import desktop
 
     real = desktop._spawn_detached
 
@@ -744,7 +744,7 @@ def sample_sequence_data_with_org():
 def _deterministic_poll_jitter(monkeypatch):
     """Zero the poll-plan jitter so cadence tests are clock-exact; the jitter
     itself is exercised in test_poll_policy via an injected rng."""
-    monkeypatch.setattr("claude_swap.poll_policy.JITTER_FRAC", 0.0)
+    monkeypatch.setattr("swapxd.poll_policy.JITTER_FRAC", 0.0)
 
 
 _real_getaddrinfo = socket.getaddrinfo
@@ -873,8 +873,8 @@ def _deterministic_colour(monkeypatch):
     # before a module-level autouse fixture of the same scope). That is
     # exactly the shape of the two module-local fixtures this branch
     # deletes, so the fix is to not have them.
-    from claude_swap import appearance as _appearance
-    from claude_swap import printer as _printer
+    from swapxd import appearance as _appearance
+    from swapxd import printer as _printer
 
     # SNAPSHOT FIRST, ASSERT ON THE SNAPSHOT. The obvious form — asserting the
     # globals directly — depends on sitting ABOVE the resets, and nothing in
@@ -908,7 +908,7 @@ def _deterministic_colour(monkeypatch):
     # escape codes inside the strings. `printer` never reads this variable, so
     # it is not part of the detection tests above.
     monkeypatch.delenv("PYTHON_COLORS", raising=False)
-    monkeypatch.setattr("claude_swap.printer._colors_enabled", None)
+    monkeypatch.setattr("swapxd.printer._colors_enabled", None)
     # The OTHER latched global in the same module. `tui/app.py` calls
     # `printer.set_theme("light")`, a plain assignment with nothing restoring
     # it, so with this line removed the tests after it enter with the light
@@ -916,7 +916,7 @@ def _deterministic_colour(monkeypatch):
     # Green today only because none of them asserts a palette code, which is
     # exactly what was true of `_colors_enabled` until a developer exported
     # FORCE_COLOR.
-    monkeypatch.setattr("claude_swap.printer._theme", "dark")
+    monkeypatch.setattr("swapxd.printer._theme", "dark")
     # The third `global`-rebound name in the package. Inert under the TERM pin
     # below, which makes `detect_terminal_background` return before ever
     # writing it — but the pin is a guarantee about the tty QUERY, not about
@@ -924,7 +924,7 @@ def _deterministic_colour(monkeypatch):
     # stubs `_query_terminal_background`. `tests/test_appearance.py` carries
     # a module-local reset for exactly this reason, which is the layer this
     # fixture exists to replace.
-    monkeypatch.setattr("claude_swap.appearance._cache", _appearance._UNSET)
+    monkeypatch.setattr("swapxd.appearance._cache", _appearance._UNSET)
     # And the OTHER thing a terminal decides: `appearance.detect_terminal_background`
     # puts the tty into cbreak, writes an OSC-11 query, and BLOCKS reading stdin
     # for up to a second. Under `pytest -s` stdin is the developer's real
