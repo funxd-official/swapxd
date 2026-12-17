@@ -1,0 +1,36 @@
+/* Uses VS Code theme variables, so the panel follows light, dark and high-contrast themes. */
+body { padding: 8px 12px; color: var(--vscode-foreground); font: var(--vscode-font-size) var(--vscode-font-family); }
+p { margin: 0; }
+.muted { color: var(--vscode-descriptionForeground); font-size: 12px; }
+.warn { color: var(--vscode-editorWarning-foreground); font-size: 12px; }
+
+.card { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; padding: 10px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); border-radius: 6px; }
+.card.active { border-color: var(--vscode-focusBorder); background: var(--vscode-list-inactiveSelectionBackground); }
+.head { display: flex; align-items: center; gap: 8px; }
+.slot { flex: none; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: var(--vscode-badge-background); color: var(--vscode-badge-foreground); font-size: 11px; font-weight: 600; }
+.who { flex: 1; min-width: 0; }
+.who div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.name { font-weight: 600; }
+.plan { flex: none; padding: 1px 6px; border: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); border-radius: 10px; font-size: 11px; }
+
+.usage { display: grid; grid-template-columns: 22px 1fr 36px; align-items: center; gap: 8px; }
+.track { height: 6px; border-radius: 3px; background: var(--vscode-scrollbarSlider-background); overflow: hidden; }
+.fill { height: 6px; border-radius: 3px; background: var(--vscode-progressBar-background); }
+.fill.high { background: var(--vscode-editorWarning-foreground); }
+.fill.full { background: var(--vscode-editorError-foreground); }
+.pct { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+.foot, .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row { margin-bottom: 12px; }
+.row button { flex: 1; }
+.rotation, .auto label { display: flex; align-items: center; gap: 6px; }
+.active-mark { color: var(--vscode-textLink-foreground); font-size: 12px; font-weight: 600; }
+
+button { height: 26px; padding: 0 10px; border: 1px solid var(--vscode-button-border, transparent); border-radius: 4px; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); font: inherit; cursor: pointer; }
+button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+button.primary { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+button.primary:hover { background: var(--vscode-button-hoverBackground); }
+button.link { height: auto; padding: 0; border: 0; background: none; color: var(--vscode-textLink-foreground); text-align: left; }
+
+.auto { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 12px; border-top: 1px solid var(--vscode-widget-border, var(--vscode-panel-border)); }
+.auto label { font-weight: 600; }
